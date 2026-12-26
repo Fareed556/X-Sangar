@@ -1,0 +1,9 @@
+**
+!LICENSE
+!X/
+X/**
+!X/pyproject.toml
+!X/LICENSE.upstream
+!X/*.py
+!X/gateway/
+!X/gateway/**/*.py
