@@ -12,3 +12,4 @@ build/
 evidence/
 prior/
 wheel/
+*.egg-info/

@@ -1,7 +1,0 @@
-{
- "witness":{"role":"witness","host":"10.10.0.11","port":9443,"peers":{"ledger":"coordinator"}},
- "ledger":{"role":"ledger","host":"10.10.0.12","port":9443,"witness":"https://witness.example.invalid:9443","peers":{"edge1":"gateway","edge2":"gateway","operator":"operator"}},
- "edge1":{"role":"gateway","host":"10.10.0.13","port":9443,"ledger":"https://ledger.example.invalid:9443","peers":{"client":"acct1"},"tasks":{"order-1":["acct1"]},"max_active":64},
- "edge2":{"role":"gateway","host":"10.10.0.14","port":9443,"ledger":"https://ledger.example.invalid:9443","peers":{"client":"acct1"},"tasks":{"order-1":["acct1"]},"max_active":64},
- "operator":{"role":"operator","ledger":"https://ledger.example.invalid:9443"}
-}

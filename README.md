@@ -1,78 +1,82 @@
-# X-Aegis
+# X-Sangar MCP
 
-X-Aegis is an isolated MCP security gateway implementation using signed, task-bound authorization for AR-02 Revision 2.
+X-Sangar is a deployable HTTP MCP server for agents, automation tools, browser extensions, and MCP-compatible chat clients.
 
-> **Status: laboratory code. Deployment is blocked.** This repository uses disposable identities and lab fixtures. Do not point it at production services or use production credentials.
+It exposes safe read-only utilities and server metadata over a JSON-RPC MCP endpoint. The original X-Aegis protocol code remains available for advanced security work, but it is not required to run the MCP server.
 
-## Purpose
+## Features
 
-The project mediates MCP tool calls and requires:
+- HTTP MCP endpoint at `/mcp`
+- Health endpoint at `/health`
+- Optional bearer-token authentication
+- Optional CORS for browser clients
+- Docker deployment
+- Tools: `health`, `echo`, `sha256`, `utc_time`, and `server_info`
 
-- Independent signed identity for each call
-- Exact binding of principal, task, gateway, receiver, server, tool, and arguments
-- Signed policy, installation, catalog, and approval evidence
-- An online authority decision before dispatch
-- A single-receiver consume/start sequence
-- Durable task and backend outcomes
-- Signed audit history and crash fencing
+## Local start
 
-## Repository layout
+Requirements: Python 3.12+.
 
-- [`X/`](X/) - source package and lab components
-- [`X/gateway/`](X/gateway/) - authorization, identity, proxy, receiver, and authority code
-- [`X/tests/`](X/tests/) - unit, transport, replay, race, storage, and adversarial tests
-- [`AR-02-revision-2/`](AR-02-revision-2/) - specification and adversarial test plan
-- [`ASSESSMENT.md`](ASSESSMENT.md) - current lab limitations and security status
-- [`COVERAGE.md`](COVERAGE.md) - test coverage and unresolved cases
-
-## Requirements
-
-- Linux
-- CPython 3.12
-- TLS 1.3
-- Unix sockets for supported transport tests
-- Enabled Python assertions
-- An isolated virtual environment
-
-## Build
-
-```bash
-python3.12 -m venv /tmp/x-aegis-env
-source /tmp/x-aegis-env/bin/activate
-python -m pip install "setuptools>=77" wheel==0.48.0
-bash build.sh
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install -e ./X
+x-sangar-mcp
 ```
 
-The build creates an installable Wheel under `wheel/`. The archive contains lab configuration only and is not suitable for production deployment.
+The server listens on `127.0.0.1:8000` by default.
 
-## Run unit and binding checks
+Open:
 
-After installing the project:
+- `http://127.0.0.1:8000/health`
+- MCP: `http://127.0.0.1:8000/mcp`
 
-```bash
-cd X
-python tests/approval_binding.py
-python tests/security.py
+## Remote/public start
+
+```powershell
+$env:X_SANGAR_HOST="0.0.0.0"
+$env:X_SANGAR_PORT="8000"
+$env:X_SANGAR_TOKEN="replace-with-a-long-random-token"
+x-sangar-mcp
 ```
 
-## MCP entry points
+Send this header to `/mcp`:
 
-The package declares these commands:
+```text
+Authorization: Bearer replace-with-a-long-random-token
+```
 
-- `x-aegis-ar02` - broker, authority, journal, or receiver role
-- `x-aegis` - local review, journal, and serving entry point
-- `x-aegis-cluster` - distributed gateway and role entry point
+For browser-extension clients, set an allowed origin:
 
-Each role requires a private role-specific configuration directory and signed lab manifests. These entry points are intentionally fail-closed and have no public production defaults.
+```powershell
+$env:X_SANGAR_CORS_ORIGIN="https://your-extension-or-frontend.example"
+```
 
-## Security boundary
+Leave `X_SANGAR_TOKEN` unset only for local development.
 
-This repository is not proof of production readiness. Known unresolved areas include:
+## Docker
 
-- Complete mediation of every backend route
-- Independent process and credential confinement
-- Native backend operation-ID enforcement
-- Independent time, key, witness, and backup custody
-- Safe reconciliation after ambiguous or partial execution
+```bash
+docker build -t x-sangar-mcp .
+docker run --rm -p 8000:8000 -e X_SANGAR_HOST=0.0.0.0 -e X_SANGAR_TOKEN=replace-with-a-long-random-token x-sangar-mcp
+```
 
-See [ASSESSMENT.md](ASSESSMENT.md) and [COVERAGE.md](COVERAGE.md) before using the code.
+## MCP tools
+
+| Tool | Input | Purpose |
+|---|---|---|
+| `health` | `{}` | Basic server status |
+| `echo` | `{"text":"..."}` | Return text for a connectivity test |
+| `sha256` | `{"text":"..."}` | Hash text with SHA-256 |
+| `utc_time` | `{}` | Return the current UTC timestamp |
+| `server_info` | `{}` | Return server name and protocol capabilities |
+
+## Project layout
+
+- `X/x_sangar_mcp.py` - HTTP MCP server
+- `X/gateway/` - advanced X-Aegis authorization modules
+- `X/tests/` - compatibility tests
+
+## Security
+
+This server exposes safe utilities only. Deploy behind HTTPS and use a strong bearer token outside localhost. Do not expose an unauthenticated public instance.
