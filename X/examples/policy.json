@@ -1,0 +1,9 @@
+{
+  "crm": {
+    "read_crm": {"label": "sensitive_source"},
+    "read_public": {"label": "public"}
+  },
+  "mail": {
+    "send_email": {"label": "sink"}
+  }
+}

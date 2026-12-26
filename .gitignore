@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+*.whl
+*.db
+*.db-shm
+*.db-wal
+.venv/
+venv/
+dist/
+build/
+*.log
+evidence/
+prior/
+wheel/

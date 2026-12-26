@@ -1,0 +1,3 @@
+#!/bin/bash
+set -eu
+bwrap --unshare-user --unshare-pid --unshare-ipc --unshare-uts --die-with-parent --new-session --clearenv --proc /proc --dev /dev --tmpfs /tmp --ro-bind /usr /usr --symlink usr/lib /lib --symlink usr/lib64 /lib64 --symlink usr/bin /bin --ro-bind "$(python3 -c 'import sys;print(sys.prefix)')" /py --ro-bind "$PWD/X" /app --bind "$PWD/trial" /work --chdir /work --setenv HOME /work --setenv PATH /py/bin:/usr/bin --setenv PYTHONDONTWRITEBYTECODE 1 --ro-bind "$PWD/r13" /r13 --ro-bind "$PWD/r14" /r14 --ro-bind "$PWD/r15" /r15 --setenv PYTHONPATH /app:/r13/src:/r13/src/mcp-types:/r14/opentelemetry-api/src:/r15/src/httpx2:/py/lib/python3.12/site-packages/setuptools/_vendor -- /bin/bash -ec "$1"

@@ -1,0 +1,17 @@
+[
+ [
+  13,
+  "modelcontextprotocol/python-sdk",
+  "2118f14f8a19bc158d8a1cf90af58d85d187f849"
+ ],
+ [
+  14,
+  "open-telemetry/opentelemetry-python",
+  "dc0a9b340446b985cdebb6f45d70eab3e042c92a"
+ ],
+ [
+  15,
+  "pydantic/httpx2",
+  "67b97af8c17f66c5928748db33aaa7c149aa7409"
+ ]
+]

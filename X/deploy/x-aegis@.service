@@ -1,0 +1,28 @@
+[Unit]
+Description=X-Aegis %i
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=300
+StartLimitBurst=4
+[Service]
+User=aegis-%i
+Group=aegis-%i
+WorkingDirectory=/var/lib/x-aegis/%i
+ExecStart=/opt/x-aegis/bin/x-aegis-cluster serve
+Restart=on-failure
+RestartSec=10s
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+ReadWritePaths=/var/lib/x-aegis/%i
+RestrictSUIDSGID=yes
+[Install]
+WantedBy=multi-user.target
